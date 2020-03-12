@@ -20,7 +20,7 @@
   - 가장 많은 개수의 label인 Status/help wanted를 확인해봅니다.
     - https://github.com/konlpy/konlpy/labels/Status%2Fhelp%20wanted
     - 실행 관련된 오류에 관한 내용이 많습니다.
-    - 열려있는 이슈들이지만, 관리자와 문제를 해결한 것도 종종 보입니다.
+    - 열려있는 이슈들이지만, 문제를 해결한 경우도 종종 보입니다.
 
 ### 해결해 볼 수 있는 이슈 정리
   - [#276, test_stream_twitter.py가 아무런 테스트를 수행하지 않습니다.](https://github.com/konlpy/konlpy/issues/276)
@@ -42,5 +42,35 @@
 ### 활용도
 - koNLPy를 사용하는 예제들을 모아봅니다.
 
+- 설치 및 간단한 실행 예제
+  - https://cceeddcc.tistory.com/8
+  - https://devtimes.com/bigdata/2019/04/18/konlpy/
+  - http://blog.frec.kr/2017/12/python-konlpy.html
+  - https://datascienceschool.net/view-notebook/70ce46db4ced4a999c6ec349df0f4eb0/
+  - http://incredible.ai/nlp/2016/12/28/NLP/
+  - http://pearl.cs.pusan.ac.kr/~wiki/images/4/46/TR14-09-PBK-b.pdf
+
+- 워드 클라우드 / 단어 빈도
+  - https://tariat.tistory.com/560
+  - https://yoonpunk.tistory.com/7
+  - https://stricky.tistory.com/87
+
+- 데이터 분석(감정 분석 등)
+  - https://cyc1am3n.github.io/2018/11/10/classifying_korean_movie_review.html
+  - https://khann.tistory.com/33
+  - https://shinminyong.tistory.com/13 
+  - https://dacon.io/competitions/official/235401/codeshare/661
+
+- 챗봇
+  - https://sueaty.tistory.com/37
+  - https://github.com/seunghee63/ChatBot
+  - https://github.com/hillkim7/pythonSimpleChatBot
+  - https://cholol.tistory.com/466
+
+- 기타
+  - (korquad) https://mlgalaxy.blogspot.com/2019/05/bert-multilingual-model-korquad.html
+
 ### 의견
 - 위 내용들을 바탕으로 제가 생각하는 contribution point입니다.
+- 이슈 해결, 문서 수정, 테스트 추가 등 contribution 할 수 있는 부분이 많이 보입니다.
+- 활용도는 설치 및 간단한 사용 방법이 많습니다. 다양한 예제들을 정리하고 공유가 필요합니다.
