@@ -1,5 +1,3 @@
-koNLPy 분석
------
 어떤 contribution을 할 수 있을지에 대해 koNLPy repository를 분석합니다.
 
 ### Contribution Guide
