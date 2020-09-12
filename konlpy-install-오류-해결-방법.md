@@ -20,7 +20,7 @@ konlpy를 이용할 때, 가장 자주 만나는 오류가 install(설치)와 �
 
 - [오류 1, Anaconda python2.7ver SyntaxError: invalid syntax](https://github.com/konlpy/konlpy/issues/311)
 - [오류 2, Java package 'kr.lucypark.kkma' is not valid 오류](https://github.com/konlpy/konlpy/issues/324)
-- [기타, jpype와 관련된 오류 해결 방법](#jpype와 관련된 오류 해결 방법들)
+- [기타, jpype와 관련된 오류 해결 방법](https://github.com/hexists/konlpy/wiki/konlpy-install-%EC%98%A4%EB%A5%98-%ED%95%B4%EA%B2%B0-%EB%B0%A9%EB%B2%95#%EC%98%A4%EB%A5%98-%ED%95%B4%EA%B2%B0-1)
 
 이제 오류들을 어떻게 해결했는지에 대해 정리해보겠습니다.
 
