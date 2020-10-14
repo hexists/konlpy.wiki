@@ -515,3 +515,221 @@ class TextSiamese(nn.Module):
         return torch.exp(-torch.sum(torch.abs(x1 - x2), dim=1))  # (batch_size)
 ```
 
+##### i) model 학습
+
+model 학습 과정입니다.
+
+model을 선언하고,  
+optimizer를 선언하고,  
+loss function을 선언합니다.  
+그리고, 진행사항을 보기 좋게 표시할 progress bar 설정, acc 계산을 위한 binary\_acc 함수를 정의합니다.  
+
+```
+model = TextSiamese(hidden_size, len(vocab2idx))
+optimizer = optim.Adam(model.parameters(), lr=learning_rate)
+loss_func = nn.MSELoss()
+```
+
+progress bar 설정
+
+```
+def print_progress(msg, progress):
+    max_progress = int((progress*100)/2)
+    remain=50-max_progress
+    buff="{}\t[".format( msg )
+    for i in range( max_progress ): buff+="⬛"
+    buff+="⬜"*remain
+    buff+="]:{:.2f}%\r".format( progress*100 )
+    sys.stderr.write(buff)
+```
+
+binary acc 계산
+
+```
+def binary_acc(y_pred, y_test):
+    y_pred_tag = torch.round(y_pred)
+    correct_results_sum = (y_pred_tag == y_test).sum().float()
+    acc = correct_results_sum/y_test.shape[0]
+    acc = torch.round(acc * 100)
+    return acc
+```
+
+
+학습은 num\_iters를 통해 지정한 횟수만큼 수행합니다.  
+학습시에는 model.train()을 통해 학습되도록 하고,  
+validation시에는 with torch.no_grad(), model.eval()을 통해 평가합니다.  
+
+```
+for epoch in range(1, num_iters + 1):
+    # train
+    model.train()
+    for i, vals in enumerate(train_loader):
+        ....
+        model.zero_grad()
+        scores = model(text_idx, pair_idx, text_len, pair_len)
+        loss.backward()
+        optimizer.step()
+        ....
+        
+    # valid
+    with torch.no_grad():
+        model.eval()
+        va_losses, va_accs = [], []
+        for i, vals in enumerate(valid_loader):
+            ....
+            scores = model(text_idx, pair_idx, text_len, pair_len)
+            ....
+```
+
+추가로 tensorboard에 학습과 validation 그래프를 출력합니다.  
+SummaryWriter를 지정하고, 이를 통해 tensorboard graph를 추가할 수 있습니다.  
+
+```
+writer = SummaryWriter(file_name)
+```
+
+model 실행 전체 코드입니다.  
+
+```
+hidden_size = 50
+learning_rate = 0.001
+num_iters = 1000
+
+model = TextSiamese(hidden_size, len(vocab2idx))
+optimizer = optim.Adam(model.parameters(), lr=learning_rate)
+loss_func = nn.MSELoss()
+
+def print_progress(msg, progress):
+    max_progress = int((progress*100)/2)
+    remain=50-max_progress
+    buff="{}\t[".format( msg )
+    for i in range( max_progress ): buff+="⬛"
+    buff+="⬜"*remain
+    buff+="]:{:.2f}%\r".format( progress*100 )
+    sys.stderr.write(buff)
+
+def binary_acc(y_pred, y_test):
+    y_pred_tag = torch.round(y_pred)
+    correct_results_sum = (y_pred_tag == y_test).sum().float()
+    acc = correct_results_sum/y_test.shape[0]
+    acc = torch.round(acc * 100)
+    return acc
+
+from datetime import datetime
+date_time = datetime.now().strftime('%Y%m%d%H%M')
+writer = SummaryWriter('./runs/{}'.format(date_time))
+
+for epoch in range(1, num_iters + 1):
+    model.train()
+    tr_losses, tr_accs = [], []
+    # train
+    for i, vals in enumerate(train_loader):
+        text, pair, text_idx, pair_idx, label, text_len, pair_len = vals
+
+        model.zero_grad()
+        scores = model(text_idx, pair_idx, text_len, pair_len)
+        loss = loss_func(scores, label)
+        acc = binary_acc(scores, label)
+
+        tr_losses.append(loss.item())
+        tr_accs.append(acc.item())
+
+        loss.backward()
+        optimizer.step()
+
+        progress = (i + 1) / float(len(train_loader))
+        print_progress('train', progress)
+    print(file=sys.stderr)
+
+    with torch.no_grad():
+        model.eval()
+        va_losses, va_accs = [], []
+        for i, vals in enumerate(valid_loader):
+            text, pair, text_idx, pair_idx, label, text_len, pair_len = vals
+
+            scores = model(text_idx, pair_idx, text_len, pair_len)
+            loss = loss_func(scores, label)
+            acc = binary_acc(scores, label)
+
+            va_losses.append(loss.item())
+            va_accs.append(acc.item())
+
+            progress = (i + 1) / float(len(valid_loader))
+            print_progress('valid', progress)
+
+        print(file=sys.stderr)
+        print('text : {}'.format(text[-1]), file=sys.stderr)
+        print('pair : {}'.format(pair[-1]), file=sys.stderr)
+        print('label = {:.4f}, score = {:.4f}'.format(label[-1].item(), scores[-1].item()), file=sys.stderr)
+
+    tr_loss, tr_acc = np.mean(tr_losses), np.mean(tr_accs)
+    va_loss, va_acc = np.mean(va_losses), np.mean(va_accs)
+
+    print("{} / {}\ttrain loss : {:.4f}, train acc: {:.4f}, valid loss: {:.4f} valid acc: {:.4f}\n".format(epoch, num_iters, tr_loss, tr_acc, va_loss, va_acc), file=sys.stderr)
+
+    writer.add_scalar('{}/{}'.format('loss', 'train'), tr_loss, epoch)
+    writer.add_scalar('{}/{}'.format('acc', 'train'), tr_acc, epoch)
+    writer.add_scalar('{}/{}'.format('loss', 'valid'), va_loss, epoch)
+    writer.add_scalar('{}/{}'.format('acc', 'valid'), va_acc, epoch)
+
+writer.close()
+```
+
+##### j) 학습 완료 후 test 수행
+
+마지막으로 학습이 완료된 모델을 이용한 test 데이터에 대한 평가입니다.  
+batch size를 1개로 지정하여 <pad>가 붙지 않도록 했고, pred\_label과 label이 일치할 때 정답을 맞춘 경우입니다.  
+
+```
+print(file=sys.stderr)
+with torch.no_grad():
+    model.eval()
+    cor_count, fp = 0, open('log.{}'.format(date_time), 'w')
+    fp.writelines('{}\t{}\t{}\t{}\t{}\n'.format('T/F', 'LABEL', 'PRED', 'TEXT', 'PAIR'))
+    for i, vals in enumerate(test_loader):
+        text, pair, text_idx, pair_idx, label, text_len, pair_len = vals
+
+        scores = model(text_idx, pair_idx, text_len, pair_len)
+        pred_label = torch.round(scores)
+        if pred_label == label:
+            cor_count += 1
+
+        fp.writelines('{}\t{}\t{}\t{}\t{}\n'.format((pred_label == label)[0].item(), label[0].item(), pred_label[0].item(), text[0], pair[0]))
+
+        progress = (i + 1) / float(len(test_loader))
+        print_progress('test', progress)
+
+    te_acc = cor_count / i
+    print("\ntest acc: {:.4f}".format(te_acc), file=sys.stderr)
+    fp.close()
+```
+
+#### 5) 실행 결과 분석
+
+4) step by step 과정을 통해 전체 과정을 실행하면, 총 175분의 시간이 소요됩니다(PC 사양에 따라 달라질 수 있습니다).  
+학습 그래프를 보면, train과 valid 학습이 잘 되는 것을 볼 수 있습니다. 하지만, 성능은 매우 안 좋습니다.  
+
+추측하기로는 **학습 데이터가 충분치 않고**, **말뭉치가 일상 주제들로 이뤄져 있어** 동일 의도를 판단하는데 어려움이 있는 것 같습니다.  
+또한, 학습에 사용한 **형태소 임베딩**이 문장의 의미 정보를 충분히 임베딩하지 못했을 수도 있습니다.  
+마지막으로 **LSTM 모델의 한계**로 긴 문장에 대해 제대로 임베딩을 못했을 수 있습니다.  
+
+구분  | accuracy(%)
+------------- | -------------
+train | 84%
+valid  | 60.5%
+test  | 53.5%
+
+* 학습 그래프
+
+![tboard](https://github.com/hexists/test_konlpy/blob/master/question_pair/tboard_iter1000.png?raw=true)
+
+* 실행 완료 상태
+
+![done](https://github.com/hexists/test_konlpy/blob/master/question_pair/done_iter1000.png?raw=true)
+
+### 의견
+
+본 글에서는 **konlpy + Korpora + pytorch를 이용한 question pair 문제 풀이**를 해봤습니다.  
+konlpy의 mecab 사용 방법, Korpora에서 question pair를 다운 받는 방법 그리고 pytorch로 Mahattan LSTM 모델을 구현하고 실행하는 방법에 대해 다뤘습니다.  
+성능을 보면 매우 부족하지만, question pair 문제를 어떻게 해결할 수 있는지 조금이나마 도움이 되는 글이였으면 좋겠습니다.  
+감사합니다.  
