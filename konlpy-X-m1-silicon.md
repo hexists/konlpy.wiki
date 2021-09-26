@@ -136,6 +136,33 @@ OSError: [Errno 0] JVM DLL not found: /Library/Java/JavaVirtualMachines/jdk-16.0
   $ source ~/.zshrc
   ```
 
+### 모든 오류 수정 후 실행
+
+모든 오류를 수정한 다음에는 오류 메세지 없이 konlpy가 잘 실행되는 것을 확인할 수 있습니다.  
+
+```
+>>> from konlpy.tag import Kkma
+>>> from konlpy.utils import pprint
+>>> kkma = Kkma()
+
+>>> pprint(kkma.pos(u'오류보고는 실행환경, 에러메세지와함께 설명을 최대한상세히!^^'))
+[('오류', 'NNG'),
+ ('보고', 'NNG'),
+ ('는', 'JX'),
+ ('실행', 'NNG'),
+ ('환경', 'NNG'),
+ (',', 'SP'),
+ ('에러', 'NNG'),
+ ('메세지', 'NNG'),
+ ('와', 'JKM'),
+ ('함께', 'MAG'),
+ ('설명', 'NNG'),
+ ('을', 'JKO'),
+ ('최대한', 'NNG'),
+ ('상세히', 'MAG'),
+ ('!', 'SF'),
+ ('^^', 'EMO')]
+```
 
 ### Reference
 - [[Python] M1 mac Konlpy 오류 : No JVM shared library file (libjli.dylib) found (feat. Kkma, Okt)](https://muten.tistory.com/13)
