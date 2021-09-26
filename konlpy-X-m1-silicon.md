@@ -168,3 +168,6 @@ OSError: [Errno 0] JVM DLL not found: /Library/Java/JavaVirtualMachines/jdk-16.0
 - [[Python] M1 mac Konlpy 오류 : No JVM shared library file (libjli.dylib) found (feat. Kkma, Okt)](https://muten.tistory.com/13)
 - [[ macOS 맥북 ] JAVA 설치 및 환경변수 설정](https://eunoia3jy.tistory.com/22)
 - [Java Downloads](https://www.oracle.com/java/technologies/downloads/#jdk17-mac)
+
+### Issues
+- https://github.com/konlpy/konlpy/issues/353
