@@ -78,11 +78,14 @@ AttributeError: module 'tweepy' has no attribute 'StreamListener'
 >>>
 ```
 
-tweepy 버전 문제로 1.4.0이 설치된 경우 konlpy에서 요구하는 tweepy 최소 버전(1.3.7)로 변경하면 문제가 해결됩니다.
+tweepy 버전 문제로 1.4.0이 설치된 경우 konlpy에서 요구하는 버전(tweepy 3.7.0<= <3.10.0)으로 재설치하면 됩니다.
 
 ```
-$ pip install tweepy==3.7.0
+$ pip install tweepy>=3.7.0,3.10.0
 ```
+
+참고로 tweepy 관련된 내용은 konlpy master branch에 이미 제거된 코드로, pypi 패키지를 사용할 때 나타나는 문제입니다.
+https://github.com/konlpy/konlpy/issues/368
 
 ##### jdk
 
