@@ -132,7 +132,7 @@ OSError: [Errno 0] JVM DLL not found: /Library/Java/JavaVirtualMachines/jdk-16.0
   ```
   $ echo "export JAVA_HOME_17=/Library/Java/JavaVirtualMachines/jdk-17.jdk/Contents/Home" >> ~/.zshrc
   $ echo "export JAVA_HOME=$JAVA_HOME_17" >> ~/.zshrc
-  $ echo "export PATH=$PATH:$JAVA_HOME/bin" >> ~/.zsrc
+  $ echo "export PATH=$PATH:$JAVA_HOME/bin" >> ~/.zshrc
   ```
   .zshrc를 현재 환경에 적용하기 위해 아래 명령어를 실행합니다.  
   ```
