@@ -1,7 +1,7 @@
 koNLPy에 관한 내용들을 정리합니다.
 
 ### 2022년
-- [konlpy readthedocs 수정]()
+- [konlpy readthedocs 수정](https://github.com/hexists/konlpy/wiki/konlpy-readthedocs-update)
 
 ### 2021년
 - [konlpy X m1 silicon](https://github.com/hexists/konlpy/wiki/konlpy-X-m1-silicon)
